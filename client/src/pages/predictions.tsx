@@ -109,14 +109,27 @@ export default function Predictions() {
                     </div>
                   </CardHeader>
                   <CardContent className="pt-4">
-                    <div className="flex justify-between items-center mb-4 text-sm px-1">
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <AlertTriangle className="w-4 h-4 text-amber-500"/>
-                        Fraud: <span className="font-semibold text-foreground">{p.fraudCases}</span>
+                    <div className="space-y-4 mb-4">
+                      <div className="flex justify-between items-center text-sm px-1">
+                        <div className="flex items-center gap-1.5 text-muted-foreground">
+                          <AlertTriangle className="w-4 h-4 text-amber-500"/>
+                          Fraud: <span className="font-semibold text-foreground">{p.fraudCases}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-muted-foreground">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500"/>
+                          Valid: <span className="font-semibold text-foreground">{p.validCases}</span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500"/>
-                        Valid: <span className="font-semibold text-foreground">{p.validCases}</span>
+                      <div className="bg-muted/50 p-3 rounded-lg border border-border/50">
+                        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1 flex items-center gap-1">
+                          <BrainCircuit className="w-3 h-3" /> Why Fraud? (Model Reasoning)
+                        </p>
+                        <p className="text-xs text-foreground leading-relaxed italic">
+                          "{p.fraudReasoning}"
+                        </p>
+                      </div>
+                      <div className="text-xs text-muted-foreground text-center">
+                        Total Transactions Analyzed: <span className="font-bold text-foreground">{(p as any).totalTransactions}</span>
                       </div>
                     </div>
                     <div className="grid grid-cols-2 gap-3">

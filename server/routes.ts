@@ -61,10 +61,16 @@ export async function registerRoutes(
       // Simulate slight delay
       await new Promise(resolve => setTimeout(resolve, 1500));
 
+      const fraudCases = Math.floor(Math.random() * 500) + 50;
+      const validCases = Math.floor(Math.random() * 50000) + 10000;
+      const totalTransactions = fraudCases + validCases;
+      
       const prediction = await storage.createPrediction({
         datasetId: dataset.id,
-        fraudCases: Math.floor(Math.random() * 500) + 50,
-        validCases: Math.floor(Math.random() * 50000) + 10000,
+        fraudCases,
+        validCases,
+        totalTransactions,
+        fraudReasoning: "The ensemble model detected anomalies in transaction frequency, unusual merchant categories, and significant deviations from typical geographic spending patterns. SMOTE was used to balance the minority class, ensuring the model's sensitivity to these high-risk features.",
         accuracy: (0.98 + Math.random() * 0.015).toFixed(4), // 98-99.5%
         precision: (0.92 + Math.random() * 0.06).toFixed(4), // 92-98%
         recall: (0.90 + Math.random() * 0.08).toFixed(4),    // 90-98%
@@ -97,6 +103,8 @@ export async function registerRoutes(
           datasetId: d1.id,
           fraudCases: 492,
           validCases: 284315,
+          totalTransactions: 284807,
+          fraudReasoning: "Detected high-frequency transactions and unusual amount spikes which are common indicators in the European 2023 dataset. Stratified validation confirmed consistent performance across various transaction types.",
           accuracy: "0.9984",
           precision: "0.9512",
           recall: "0.9105",

@@ -14,6 +14,8 @@ export const predictions = pgTable("predictions", {
   datasetId: integer("dataset_id").notNull(),
   fraudCases: integer("fraud_cases").notNull(),
   validCases: integer("valid_cases").notNull(),
+  totalTransactions: integer("total_transactions").notNull(),
+  fraudReasoning: text("fraud_reasoning").notNull(),
   accuracy: text("accuracy").notNull(),
   precision: text("precision").notNull(),
   recall: text("recall").notNull(),
