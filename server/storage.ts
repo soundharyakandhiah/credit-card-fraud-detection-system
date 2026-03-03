@@ -1,38 +1,61 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  datasets,
+  predictions,
+  type Dataset,
+  type InsertDataset,
+  type Prediction,
+  type InsertPrediction
+} from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getDatasets(): Promise<Dataset[]>;
+  getDataset(id: number): Promise<Dataset | undefined>;
+  createDataset(dataset: InsertDataset): Promise<Dataset>;
+  updateDatasetStatus(id: number, status: string): Promise<Dataset>;
+  
+  getPredictions(): Promise<Prediction[]>;
+  getPrediction(id: number): Promise<Prediction | undefined>;
+  createPrediction(prediction: InsertPrediction): Promise<Prediction>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getDatasets(): Promise<Dataset[]> {
+    return await db.select().from(datasets).orderBy(desc(datasets.createdAt));
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getDataset(id: number): Promise<Dataset | undefined> {
+    const [dataset] = await db.select().from(datasets).where(eq(datasets.id, id));
+    return dataset;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createDataset(dataset: InsertDataset): Promise<Dataset> {
+    const [created] = await db.insert(datasets).values(dataset).returning();
+    return created;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateDatasetStatus(id: number, status: string): Promise<Dataset> {
+    const [updated] = await db.update(datasets)
+      .set({ status })
+      .where(eq(datasets.id, id))
+      .returning();
+    return updated;
+  }
+
+  async getPredictions(): Promise<Prediction[]> {
+    return await db.select().from(predictions).orderBy(desc(predictions.createdAt));
+  }
+
+  async getPrediction(id: number): Promise<Prediction | undefined> {
+    const [prediction] = await db.select().from(predictions).where(eq(predictions.id, id));
+    return prediction;
+  }
+
+  async createPrediction(prediction: InsertPrediction): Promise<Prediction> {
+    const [created] = await db.insert(predictions).values(prediction).returning();
+    return created;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
